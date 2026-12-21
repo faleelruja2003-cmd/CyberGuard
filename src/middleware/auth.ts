@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type { Request, Response, NextFunction } from 'express';
 import { eq } from 'drizzle-orm';
-import { getAdminAuth } from '../lib/firebase-admin.ts';
+import { verifyFirebaseIdToken } from '../lib/firebase-admin.ts';
 import { db, isDatabaseConfigured } from '../db/index.ts';
 import { userProfiles, users } from '../db/schema.ts';
 
@@ -168,7 +168,7 @@ async function resolveUserFromRequest(req: Request): Promise<AuthenticatedUser |
 
   // 2. Firebase ID token (Google Sign-In)
   try {
-    const decoded = await getAdminAuth().verifyIdToken(token);
+    const decoded = await verifyFirebaseIdToken(token);
     return await syncFirebaseUser(decoded.uid, decoded.email ?? '', decoded.name);
   } catch {
     return null;
