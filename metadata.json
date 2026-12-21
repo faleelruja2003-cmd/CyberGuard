@@ -1,0 +1,6 @@
+{
+  "name": "CyberGuard",
+  "description": "Explainable AI-powered multilingual scam detection and personal cybersecurity protection system for Sri Lanka supporting Sinhala, Tamil, English, Singlish, Tanglish, and code-mixed messages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
