@@ -9,10 +9,12 @@ declare global {
 export type DatabaseProvider = 'supabase_postgres_url' | 'cloudsql_socket' | 'unconfigured';
 
 function getConnectionUrl(): string | null {
-  const url =
-    process.env['DATABASE_URL']?.trim() ||
-    process.env['POSTGRES_URL']?.trim() ||
-    process.env['SUPABASE_DB_URL']?.trim();
+  const raw =
+    process.env['DATABASE_URL'] ||
+    process.env['POSTGRES_URL'] ||
+    process.env['SUPABASE_DB_URL'] ||
+    '';
+  const url = raw.trim().replace(/^['"]+|['"]+$/g, '').trim();
   return url ? url : null;
 }
 

@@ -1,11 +1,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { initializeApp, getApps, getApp, cert, type AppOptions } from 'firebase-admin/app';
-import { getAuth } from 'firebase-admin/auth';
+import { getAuth, type Auth } from 'firebase-admin/auth';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+let cachedAuth: Auth | null = null;
 
 function resolveProjectId(): string | undefined {
   const fromEnv =
@@ -13,19 +11,14 @@ function resolveProjectId(): string | undefined {
     process.env['VITE_FIREBASE_PROJECT_ID']?.trim();
   if (fromEnv) return fromEnv;
 
-  const candidatePaths = [
-    path.resolve(process.cwd(), 'firebase-applet-config.json'),
-    path.resolve(__dirname, '../../firebase-applet-config.json'),
-  ];
-  for (const cfgPath of candidatePaths) {
-    try {
-      if (fs.existsSync(cfgPath)) {
-        const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { projectId?: string };
-        if (parsed.projectId) return parsed.projectId;
-      }
-    } catch {
-      // Ignore unreadable optional config file
+  try {
+    const cfgPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
+    if (fs.existsSync(cfgPath)) {
+      const parsed = JSON.parse(fs.readFileSync(cfgPath, 'utf8')) as { projectId?: string };
+      if (parsed.projectId) return parsed.projectId;
     }
+  } catch {
+    // Ignore missing or unreadable optional config file
   }
   return undefined;
 }
@@ -44,6 +37,13 @@ function buildAdminOptions(): AppOptions {
   return projectId ? { projectId } : {};
 }
 
-const adminApp = getApps().length ? getApp() : initializeApp(buildAdminOptions());
-
-export const adminAuth = getAuth(adminApp);
+/**
+ * Lazily initializes Firebase Admin Auth without using import.meta.url so the
+ * module loads cleanly under both ESM (AI Studio / Node 22) and CJS (Vercel).
+ */
+export function getAdminAuth(): Auth {
+  if (cachedAuth) return cachedAuth;
+  const adminApp = getApps().length ? getApp() : initializeApp(buildAdminOptions());
+  cachedAuth = getAuth(adminApp);
+  return cachedAuth;
+}

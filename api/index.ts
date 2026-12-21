@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { registerApiRoutes } from '../src/server/apiApp.ts';
 
 /**
@@ -12,5 +12,13 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '256kb' }));
 
 registerApiRoutes(app);
+
+// Global JSON error handler so Vercel never returns an unexpected non-JSON HTML error page
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('Unhandled API error:', err);
+  if (!res.headersSent) {
+    res.status(500).json({ error: 'Internal server error. Check Vercel function logs for details.' });
+  }
+});
 
 export default app;
