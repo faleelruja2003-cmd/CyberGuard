@@ -39,10 +39,24 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
       if (res.ok) {
         setRows(json.history ?? []);
       } else {
-        setFeedback(json.error || 'Could not load scan history.');
+        setFeedback(
+          lang === 'ta'
+            ? 'ஸ்கேன் வரலாற்றை ஏற்ற முடியவில்லை.'
+            : lang === 'si'
+              ? 'පරීක්ෂණ ඉතිහාසය පූරණය කළ නොහැකි විය.'
+              : json.error || 'Could not load scan history.',
+        );
       }
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Unable to load scan history.');
+      setFeedback(
+        lang === 'ta'
+          ? 'ஸ்கேன் வரலாற்றை ஏற்ற முடியவில்லை.'
+          : lang === 'si'
+            ? 'පරීක්ෂණ ඉතිහාසය පූරණය කළ නොහැකි විය.'
+            : err instanceof Error
+              ? err.message
+              : 'Unable to load scan history.',
+      );
     } finally {
       setLoading(false);
     }
@@ -77,13 +91,33 @@ export const HistoryView: React.FC<HistoryViewProps> = ({
         headers: { Authorization: `Bearer ${authToken}` },
       });
       if (!res.ok) {
-        setFeedback(json.error || 'Could not delete scan record.');
+        setFeedback(
+          lang === 'ta'
+            ? 'ஸ்கேன் பதிவை நீக்க முடியவில்லை.'
+            : lang === 'si'
+              ? 'පරීක්ෂණ වාර්තාව මකා දැමීමට නොහැකි විය.'
+              : json.error || 'Could not delete scan record.',
+        );
         return;
       }
       setRows((prev) => prev.filter((r) => r.id !== id));
-      setFeedback('Scan record deleted.');
+      setFeedback(
+        lang === 'ta'
+          ? 'ஸ்கேன் பதிவு நீக்கப்பட்டது.'
+          : lang === 'si'
+            ? 'පරීක්ෂණ වාර්තාව මකා දමන ලදී.'
+            : 'Scan record deleted.',
+      );
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Could not delete scan record.');
+      setFeedback(
+        lang === 'ta'
+          ? 'ஸ்கேன் பதிவை நீக்க முடியவில்லை.'
+          : lang === 'si'
+            ? 'පරීක්ෂණ වාර්තාව මකා දැමීමට නොහැකි විය.'
+            : err instanceof Error
+              ? err.message
+              : 'Could not delete scan record.',
+      );
     }
   };
 

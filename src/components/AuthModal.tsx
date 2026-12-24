@@ -3,6 +3,8 @@ import { X, Mail, Lock, User, KeyRound, ShieldCheck } from 'lucide-react';
 import { signInWithGooglePopup } from '../lib/firebase.ts';
 import { apiJson } from '../lib/api.ts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { AUTH_COPY } from '../lib/i18nContent.ts';
+import { localizeLanguageOption } from '../lib/i18nResults.ts';
 import type { AuthUser } from '../types/app.ts';
 
 interface AuthModalProps {
@@ -15,6 +17,7 @@ type AuthMode = 'login' | 'register' | 'forgot';
 
 export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthenticated }) => {
   const { lang, setLang } = useLanguage();
+  const copy = AUTH_COPY[lang];
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -40,7 +43,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
       onAuthenticated(idToken, data.user);
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Google Sign-In was cancelled or failed.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : lang === 'ta'
+            ? 'Google உள்நுழைவு ரத்து செய்யப்பட்டது அல்லது தோல்வியடைந்தது.'
+            : lang === 'si'
+              ? 'Google පිවිසුම අවලංගු කරන ලදී හෝ අසාර්ථක විය.'
+              : 'Google Sign-In was cancelled or failed.',
+      );
     } finally {
       setLoading(false);
     }
@@ -99,20 +110,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="auth-dialog-title" className="text-xl font-semibold text-white">
-              {mode === 'login' && 'Sign in to CyberGuard'}
-              {mode === 'register' && 'Create an account'}
-              {mode === 'forgot' && 'Reset your password'}
+              {mode === 'login' && copy.loginTitle}
+              {mode === 'register' && copy.registerTitle}
+              {mode === 'forgot' && copy.forgotTitle}
             </h2>
             <p className="mt-1 text-sm text-slate-400">
-              {mode === 'login' && 'Access saved scans, personal preferences, and role-based tools.'}
-              {mode === 'register' && 'Register a standard user account with secure password hashing.'}
-              {mode === 'forgot' && 'Enter your email address to request a reset token.'}
+              {mode === 'login' && copy.loginSub}
+              {mode === 'register' && copy.registerSub}
+              {mode === 'forgot' && copy.forgotSub}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close sign-in dialog"
+            aria-label={copy.closeAria}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white transition-colors"
           >
             <X className="h-5 w-5" />
@@ -135,7 +146,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              {tab === 'login' ? 'Sign In' : tab === 'register' ? 'Register' : 'Forgot'}
+              {tab === 'login' ? copy.tabLogin : tab === 'register' ? copy.tabRegister : copy.tabForgot}
             </button>
           ))}
         </div>
@@ -149,11 +160,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
               className="flex w-full items-center justify-center gap-2.5 rounded-lg border border-slate-600/70 bg-slate-800/70 px-4 py-2.5 text-sm font-medium text-white hover:bg-slate-700/80 disabled:opacity-60 transition-colors"
             >
               <ShieldCheck className="h-4 w-4 text-cyan-400" />
-              Continue with Google
+              {copy.googleBtn}
             </button>
             <div className="my-4 flex items-center gap-3 text-xs text-slate-500">
               <div className="h-px flex-1 bg-slate-800" />
-              <span>or use email</span>
+              <span>{copy.orEmail}</span>
               <div className="h-px flex-1 bg-slate-800" />
             </div>
           </div>
@@ -163,7 +174,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
           {mode === 'register' && (
             <div>
               <label htmlFor="auth-name" className="block text-xs font-medium text-slate-300 mb-1.5">
-                Full name
+                {copy.fullName}
               </label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
@@ -174,7 +185,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   minLength={2}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="Kamal Perera"
+                  placeholder={copy.namePlaceholder}
                   className="w-full rounded-lg border border-slate-700 bg-[#070D19] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
@@ -183,7 +194,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
 
           <div>
             <label htmlFor="auth-email" className="block text-xs font-medium text-slate-300 mb-1.5">
-              Email address
+              {copy.email}
             </label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
@@ -202,7 +213,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
           {mode !== 'forgot' && (
             <div>
               <label htmlFor="auth-password" className="block text-xs font-medium text-slate-300 mb-1.5">
-                Password
+                {copy.password}
               </label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
@@ -213,7 +224,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                   minLength={mode === 'register' ? 8 : 1}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder={mode === 'register' ? 'Minimum 8 characters' : 'Enter password'}
+                  placeholder={mode === 'register' ? copy.pwRegisterPlaceholder : copy.pwLoginPlaceholder}
                   className="w-full rounded-lg border border-slate-700 bg-[#070D19] py-2 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
                 />
               </div>
@@ -223,7 +234,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
           {mode === 'register' && (
             <div>
               <label htmlFor="auth-lang" className="block text-xs font-medium text-slate-300 mb-1.5">
-                Preferred guidance language
+                {copy.prefLang}
               </label>
               <select
                 id="auth-lang"
@@ -231,9 +242,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
                 onChange={(e) => setPreferredLanguage(e.target.value as 'en' | 'si' | 'ta')}
                 className="w-full rounded-lg border border-slate-700 bg-[#070D19] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
               >
-                <option value="en">English</option>
-                <option value="si">Sinhala (සිංහල)</option>
-                <option value="ta">Tamil (தமிழ்)</option>
+                <option value="en">{localizeLanguageOption('en', lang)}</option>
+                <option value="si">{localizeLanguageOption('si', lang)}</option>
+                <option value="ta">{localizeLanguageOption('ta', lang)}</option>
               </select>
             </div>
           )}
@@ -256,12 +267,12 @@ export const AuthModal: React.FC<AuthModalProps> = ({ open, onClose, onAuthentic
           >
             {mode === 'forgot' && <KeyRound className="h-4 w-4" />}
             {loading
-              ? 'Please wait...'
+              ? copy.waiting
               : mode === 'login'
-                ? 'Sign In'
+                ? copy.submitLogin
                 : mode === 'register'
-                  ? 'Create Account'
-                  : 'Request Reset'}
+                  ? copy.submitRegister
+                  : copy.submitForgot}
           </button>
         </form>
       </div>

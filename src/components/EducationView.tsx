@@ -131,7 +131,11 @@ export const EducationView: React.FC = () => {
         </div>
       ) : error ? (
         <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
-          {error}
+          {lang === 'ta'
+            ? 'பாதுகாப்பு தொகுதிகளை ஏற்ற முடியவில்லை.'
+            : lang === 'si'
+              ? 'ආරක්ෂක මොඩියුල පූරණය කළ නොහැකි විය.'
+              : error}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">

@@ -1,26 +1,29 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Flag, Shield } from 'lucide-react';
-import { LANGUAGE_LABELS, type ScamReportRow } from '../types/app.ts';
+import type { ScamReportRow } from '../types/app.ts';
 import { apiJson } from '../lib/api.ts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { localizeCategory, localizeLanguageName } from '../lib/i18nResults.ts';
+import { REPORT_COPY, localizeReportStatus } from '../lib/i18nContent.ts';
 
 interface ReportScamViewProps {
   authToken: string | null;
 }
 
-const CATEGORY_OPTIONS = [
-  { slug: 'banking', label: 'Banking Scam' },
-  { slug: 'otp', label: 'OTP Scam' },
-  { slug: 'prize_lottery', label: 'Prize & Lottery Scam' },
-  { slug: 'fake_job', label: 'Fake Job Recruitment' },
-  { slug: 'delivery', label: 'Delivery & Parcel Scam' },
-  { slug: 'government', label: 'Government Impersonation' },
-  { slug: 'online_payment', label: 'Online Payment Scam' },
-  { slug: 'investment', label: 'Investment & Financial Scam' },
-];
+const CATEGORY_SLUGS = [
+  'banking',
+  'otp',
+  'prize_lottery',
+  'fake_job',
+  'delivery',
+  'government',
+  'online_payment',
+  'investment',
+] as const;
 
 export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const copy = REPORT_COPY[lang];
   const [message, setMessage] = useState('');
   const [scamCategorySlug, setScamCategorySlug] = useState('otp');
   const [language, setLanguage] = useState('singlish');
@@ -51,7 +54,7 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
     setError(null);
     setSuccess(null);
     if (!consentConfirmed) {
-      setError('Please confirm consent to anonymize and submit this report.');
+      setError(copy.consentError);
       return;
     }
     setSubmitting(true);
@@ -70,14 +73,14 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
           consentConfirmed: true,
         }),
       });
-      if (!res.ok) throw new Error(json.error || 'Could not submit report.');
-      setSuccess(json.message);
+      if (!res.ok) throw new Error(json.error || copy.submitError);
+      setSuccess(lang === 'en' ? json.message || copy.submitSuccessFallback : copy.submitSuccessFallback);
       setMessage('');
       setDescription('');
       setConsentConfirmed(false);
       await loadReports();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Submission failed.');
+      setError(err instanceof Error ? (lang === 'en' ? err.message : copy.submitFailed) : copy.submitFailed);
     } finally {
       setSubmitting(false);
     }
@@ -110,9 +113,9 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
                 onChange={(e) => setScamCategorySlug(e.target.value)}
                 className="w-full rounded-lg border border-slate-700 bg-[#070D19] px-3 py-2 text-sm text-white focus:border-sky-500 focus:outline-none"
               >
-                {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.label}
+                {CATEGORY_SLUGS.map((slug) => (
+                  <option key={slug} value={slug}>
+                    {localizeCategory(slug, lang)}
                   </option>
                 ))}
               </select>
@@ -129,7 +132,7 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
               >
                 {(['en', 'si', 'ta', 'singlish', 'tanglish', 'mixed'] as const).map((code) => (
                   <option key={code} value={code}>
-                    {LANGUAGE_LABELS[code]}
+                    {localizeLanguageName(code, lang)}
                   </option>
                 ))}
               </select>
@@ -147,7 +150,7 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
               rows={5}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Paste the suspicious message here. Avoid including your own real OTPs or passwords."
+              placeholder={copy.messagePlaceholder}
               className="w-full rounded-lg border border-slate-700 bg-[#070D19] px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
             />
           </div>
@@ -161,7 +164,7 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
               type="text"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="e.g. Received on WhatsApp from an unknown overseas number"
+              placeholder={copy.contextPlaceholder}
               className="w-full rounded-lg border border-slate-700 bg-[#070D19] px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:border-sky-500 focus:outline-none"
             />
           </div>
@@ -173,10 +176,7 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
               onChange={(e) => setConsentConfirmed(e.target.checked)}
               className="mt-0.5 h-4 w-4 rounded border-slate-600 bg-[#070D19] text-sky-500 focus:ring-sky-500"
             />
-            <span>
-              I confirm this submission may be anonymized (redacting phone numbers, emails, NICs,
-              and numeric codes) and reviewed by CyberGuard administrators for multilingual scam research.
-            </span>
+            <span>{copy.consentText}</span>
           </label>
 
           {error && (
@@ -206,22 +206,21 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
             <h2 className="text-base font-semibold text-white">{t.report.governanceTitle}</h2>
           </div>
           <p className="text-xs leading-relaxed text-slate-400">
-            Community submissions are <strong className="text-slate-200">never</strong> automatically
-            treated as confirmed scams or added to model training sets. Only administrator-verified,
-            anonymized entries appear below.
+            {copy.governanceIntro}{' '}
+            <strong className="text-slate-200">{copy.governanceNever}</strong>{' '}
+            {copy.governanceOutro}
           </p>
 
           <div className="divide-y divide-slate-800/70">
             {reports.length === 0 ? (
-              <p className="py-4 text-xs text-slate-400">
-                No verified public reports published yet. Sign in as an administrator to review pending submissions.
-              </p>
+              <p className="py-4 text-xs text-slate-400">{copy.emptyFeed}</p>
             ) : (
               reports.slice(0, 6).map((r) => (
                 <div key={r.id} className="py-3 space-y-1">
                   <p className="text-xs text-slate-200 leading-relaxed">{r.anonymizedMessage}</p>
                   <p className="text-[11px] text-slate-500">
-                    {LANGUAGE_LABELS[r.language] || r.language} · {r.scamCategorySlug} ·{' '}
+                    {localizeLanguageName(r.language, lang)} ·{' '}
+                    {localizeCategory(r.scamCategorySlug, lang)} ·{' '}
                     <span
                       className={
                         r.status === 'verified'
@@ -231,7 +230,7 @@ export const ReportScamView: React.FC<ReportScamViewProps> = ({ authToken }) => 
                             : 'text-amber-300'
                       }
                     >
-                      {r.status}
+                      {localizeReportStatus(r.status, lang)}
                     </span>
                   </p>
                 </div>

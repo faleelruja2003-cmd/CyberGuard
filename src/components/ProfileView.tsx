@@ -3,6 +3,7 @@ import { CheckCircle2, LogOut, UserCircle } from 'lucide-react';
 import type { AuthUser, UserProfile } from '../types/app.ts';
 import { apiJson } from '../lib/api.ts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { localizeLanguageOption } from '../lib/i18nResults.ts';
 
 interface ProfileViewProps {
   authToken: string | null;
@@ -109,8 +110,30 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-white">{t.profile.title}</h1>
           <p className="mt-1 text-sm text-slate-400">
-            {currentUser.email} · {currentUser.role === 'admin' ? 'Administrator' : 'Normal User'} ·{' '}
-            {currentUser.authProvider === 'firebase' ? 'Google Sign-In' : 'Email Account'}
+            {currentUser.email} ·{' '}
+            {currentUser.role === 'admin'
+              ? lang === 'ta'
+                ? 'நிர்வாகி'
+                : lang === 'si'
+                  ? 'පරිපාලක'
+                  : 'Administrator'
+              : lang === 'ta'
+                ? 'சாதாரண பயனர்'
+                : lang === 'si'
+                  ? 'සාමාන්‍ය පරිශීලක'
+                  : 'Normal User'}{' '}
+            ·{' '}
+            {currentUser.authProvider === 'firebase'
+              ? lang === 'ta'
+                ? 'Google உள்நுழைவு'
+                : lang === 'si'
+                  ? 'Google පිවිසුම'
+                  : 'Google Sign-In'
+              : lang === 'ta'
+                ? 'மின்னஞ்சல் கணக்கு'
+                : lang === 'si'
+                  ? 'විද්‍යුත් තැපැල් ගිණුම'
+                  : 'Email Account'}
           </p>
         </div>
         <button
@@ -153,9 +176,9 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               }}
               className="w-full rounded-lg border border-slate-700 bg-[#070D19] px-3 py-2 text-sm text-white"
             >
-              <option value="en">English</option>
-              <option value="si">Sinhala (සිංහල)</option>
-              <option value="ta">Tamil (தமிழ்)</option>
+              <option value="en">{localizeLanguageOption('en', lang)}</option>
+              <option value="si">{localizeLanguageOption('si', lang)}</option>
+              <option value="ta">{localizeLanguageOption('ta', lang)}</option>
             </select>
           </div>
           <div>
@@ -167,7 +190,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
               type="text"
               value={profile.district || ''}
               onChange={(e) => setProfile({ ...profile, district: e.target.value })}
-              placeholder="e.g. Colombo, Kandy, Jaffna"
+              placeholder={
+                lang === 'ta'
+                  ? 'எ.கா. கொழும்பு, கண்டி, யாழ்ப்பாணம்'
+                  : lang === 'si'
+                    ? 'උදා: කොළඹ, මහනුවර, යාපනය'
+                    : 'e.g. Colombo, Kandy, Jaffna'
+              }
               className="w-full rounded-lg border border-slate-700 bg-[#070D19] px-3.5 py-2 text-sm text-white"
             />
           </div>

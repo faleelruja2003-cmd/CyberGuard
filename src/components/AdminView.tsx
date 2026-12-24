@@ -1,12 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Download, Lock, RefreshCw, ShieldAlert } from 'lucide-react';
-import {
-  LANGUAGE_LABELS,
-  type AuthUser,
-  type DetectionRuleRow,
-  type ScamReportRow,
-} from '../types/app.ts';
+import type { AuthUser, DetectionRuleRow, ScamReportRow } from '../types/app.ts';
 import { apiJson } from '../lib/api.ts';
+import { useLanguage } from '../lib/i18n.tsx';
+import { localizeCategory, localizeLanguageName, localizeRule } from '../lib/i18nResults.ts';
+import { ADMIN_COPY, localizeReportStatus } from '../lib/i18nContent.ts';
 
 interface AdminViewProps {
   authToken: string | null;
@@ -54,6 +52,8 @@ interface AdminOverviewData {
 type AdminTab = 'rules' | 'reports' | 'users' | 'datasets' | 'logs';
 
 export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, onOpenAuth }) => {
+  const { lang } = useLanguage();
+  const copy = ADMIN_COPY[lang];
   const [data, setData] = useState<AdminOverviewData | null>(null);
   const [tab, setTab] = useState<AdminTab>('rules');
   const [loading, setLoading] = useState(false);
@@ -79,10 +79,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
           headers: { Authorization: `Bearer ${authToken}` },
         },
       );
-      if (!res.ok) throw new Error(json.error || 'Access denied.');
+      if (!res.ok) throw new Error(json.error || copy.accessDenied);
       setData(json);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load admin console.');
+      setError(err instanceof Error ? (lang === 'en' ? err.message : copy.loadError) : copy.loadError);
     } finally {
       setLoading(false);
     }
@@ -96,17 +96,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
     return (
       <div className="glass-panel rounded-xl p-10 text-center max-w-lg mx-auto space-y-4">
         <Lock className="mx-auto h-9 w-9 text-cyan-400" />
-        <h1 className="text-xl font-bold text-white">Administrator Sign-In Required</h1>
-        <p className="text-sm text-slate-400">
-          All administrative functions—rule management, report verification, dataset curation, and
-          user role control—are protected by server-side role verification.
-        </p>
+        <h1 className="text-xl font-bold text-white">{copy.signInRequiredTitle}</h1>
+        <p className="text-sm text-slate-400">{copy.signInRequiredBody}</p>
         <button
           type="button"
           onClick={onOpenAuth}
           className="rounded-lg bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-500 transition-colors"
         >
-          Sign In
+          {copy.signInBtn}
         </button>
       </div>
     );
@@ -116,11 +113,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
     return (
       <div className="glass-panel rounded-xl p-10 text-center max-w-lg mx-auto space-y-3">
         <ShieldAlert className="mx-auto h-9 w-9 text-amber-400" />
-        <h1 className="text-xl font-bold text-white">Administrator Access Restricted</h1>
-        <p className="text-sm text-slate-400">
-          You are signed in as <span className="text-white">{currentUser.email}</span> (Normal User).
-          Only accounts with the Administrator role can access this console.
-        </p>
+        <h1 className="text-xl font-bold text-white">{copy.restrictedTitle}</h1>
+        <p className="text-sm text-slate-400">{copy.restrictedBody(currentUser.email)}</p>
       </div>
     );
   }
@@ -139,13 +133,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
         body: JSON.stringify(patch),
       });
       if (!res.ok) {
-        setError(json.error || 'Could not update rule.');
+        setError(lang === 'en' ? json.error || copy.genericError : copy.genericError);
         return;
       }
-      setNotice(`Updated rule ${rule.ruleId}.`);
+      setNotice(copy.updatedRule(rule.ruleId));
       await loadAdmin();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update rule.');
+      setError(err instanceof Error && lang === 'en' ? err.message : copy.genericError);
     }
   };
 
@@ -163,13 +157,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
         body: JSON.stringify({ status }),
       });
       if (!res.ok) {
-        setError(json.error || 'Could not update report status.');
+        setError(lang === 'en' ? json.error || copy.genericError : copy.genericError);
         return;
       }
-      setNotice(`Report #${id} marked as ${status}.`);
+      setNotice(copy.updatedReport(id, localizeReportStatus(status, lang)));
       await loadAdmin();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update report status.');
+      setError(err instanceof Error && lang === 'en' ? err.message : copy.genericError);
     }
   };
 
@@ -181,7 +175,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
         headers: { Authorization: `Bearer ${authToken}` },
       });
       if (!res.ok) {
-        setError(json.error || 'Could not export reports.');
+        setError(lang === 'en' ? json.error || copy.genericError : copy.genericError);
         return;
       }
       const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
@@ -192,7 +186,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
       a.click();
       URL.revokeObjectURL(url);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not export reports.');
+      setError(err instanceof Error && lang === 'en' ? err.message : copy.genericError);
     }
   };
 
@@ -210,13 +204,13 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
         body: JSON.stringify({ role: nextRole }),
       });
       if (!res.ok) {
-        setError(json.error || 'Could not update user role.');
+        setError(lang === 'en' ? json.error || copy.genericError : copy.genericError);
         return;
       }
-      setNotice(`Updated user #${userId} role to ${nextRole}.`);
+      setNotice(copy.updatedUserRole(userId, nextRole === 'admin' ? copy.roleAdmin : copy.roleUser));
       await loadAdmin();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not update user role.');
+      setError(err instanceof Error && lang === 'en' ? err.message : copy.genericError);
     }
   };
 
@@ -240,21 +234,21 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
         }),
       });
       if (!res.ok) {
-        setError(json.error || 'Could not add sample.');
+        setError(lang === 'en' ? json.error || copy.genericError : copy.genericError);
         return;
       }
       setSampleText('');
-      setNotice('Added anonymized sample to dataset.');
+      setNotice(copy.addedSample);
       await loadAdmin();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not add sample.');
+      setError(err instanceof Error && lang === 'en' ? err.message : copy.genericError);
     }
   };
 
   const rerunEvaluation = async () => {
     if (!authToken) return;
     setError(null);
-    setNotice('Running zero-leakage evaluation...');
+    setNotice(copy.rerunStart);
     try {
       const { res, data: json } = await apiJson('/api/admin/research/rerun', {
         method: 'POST',
@@ -262,14 +256,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
       });
       if (!res.ok) {
         setNotice(null);
-        setError(json.error || 'Could not re-run evaluation.');
+        setError(lang === 'en' ? json.error || copy.rerunError : copy.rerunError);
         return;
       }
-      setNotice('Held-out evaluation metrics updated in PostgreSQL.');
+      setNotice(copy.rerunDone);
       await loadAdmin();
     } catch (err) {
       setNotice(null);
-      setError(err instanceof Error ? err.message : 'Could not re-run evaluation.');
+      setError(err instanceof Error && lang === 'en' ? err.message : copy.rerunError);
     }
   };
 
@@ -277,10 +271,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Administrator Console</h1>
-          <p className="mt-1 text-sm text-slate-400">
-            Manage detection rules, review community scam reports, curate datasets, and inspect audit logs.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-white">{copy.title}</h1>
+          <p className="mt-1 text-sm text-slate-400">{copy.subtitle}</p>
         </div>
         <button
           type="button"
@@ -288,29 +280,29 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
           className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-700 transition-colors whitespace-nowrap self-start"
         >
           <RefreshCw className="h-3.5 w-3.5 text-cyan-400" />
-          Re-run Model Evaluation
+          {copy.rerunBtn}
         </button>
       </div>
 
       <div className="flex flex-wrap gap-1 rounded-lg border border-slate-800 bg-[#0F182C] p-1">
         {(
           [
-            { id: 'rules', label: 'Detection Rules' },
-            { id: 'reports', label: 'Scam Reports' },
-            { id: 'users', label: 'Users' },
-            { id: 'datasets', label: 'Datasets' },
-            { id: 'logs', label: 'Audit & Threat Logs' },
+            { id: 'rules', label: copy.tabs.rules },
+            { id: 'reports', label: copy.tabs.reports },
+            { id: 'users', label: copy.tabs.users },
+            { id: 'datasets', label: copy.tabs.datasets },
+            { id: 'logs', label: copy.tabs.logs },
           ] as const
-        ).map((t) => (
+        ).map((item) => (
           <button
-            key={t.id}
+            key={item.id}
             type="button"
-            onClick={() => setTab(t.id)}
+            onClick={() => setTab(item.id)}
             className={`rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-              tab === t.id ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
+              tab === item.id ? 'bg-sky-600 text-white' : 'text-slate-300 hover:text-white'
             }`}
           >
-            {t.label}
+            {item.label}
           </button>
         ))}
       </div>
@@ -336,56 +328,59 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-800 text-xs text-slate-400">
-                      <th className="py-3 pl-5 pr-3 font-medium">Rule</th>
-                      <th className="py-3 pr-3 font-medium">Languages</th>
-                      <th className="py-3 pr-3 text-right font-medium">Weight</th>
-                      <th className="py-3 pr-5 text-right font-medium">Status</th>
+                      <th className="py-3 pl-5 pr-3 font-medium">{copy.colRule}</th>
+                      <th className="py-3 pr-3 font-medium">{copy.colLanguages}</th>
+                      <th className="py-3 pr-3 text-right font-medium">{copy.colWeight}</th>
+                      <th className="py-3 pr-5 text-right font-medium">{copy.colStatus}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
-                    {data.rules.map((r) => (
-                      <tr key={r.ruleId} className="hover:bg-slate-800/30">
-                        <td className="py-3 pl-5 pr-3 max-w-md">
-                          <p className="font-medium text-white">
-                            <span className="font-mono text-xs text-cyan-400 mr-2">{r.ruleId}</span>
-                            {r.name}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-400">{r.description}</p>
-                        </td>
-                        <td className="py-3 pr-3 text-xs text-slate-300">
-                          {r.supportedLanguages.join(', ')}
-                        </td>
-                        <td className="py-3 pr-3 text-right whitespace-nowrap">
-                          <input
-                            type="number"
-                            aria-label={`Risk weight for ${r.ruleId}`}
-                            min={1}
-                            max={60}
-                            defaultValue={r.riskWeight}
-                            onBlur={(e) => {
-                              const next = Number(e.target.value);
-                              if (next !== r.riskWeight && next >= 1 && next <= 60) {
-                                updateRule(r, { riskWeight: next });
-                              }
-                            }}
-                            className="w-16 rounded border border-slate-700 bg-[#070D19] px-2 py-1 text-right font-mono text-xs text-white"
-                          />
-                        </td>
-                        <td className="py-3 pr-5 text-right whitespace-nowrap">
-                          <button
-                            type="button"
-                            onClick={() => updateRule(r, { isActive: !r.isActive })}
-                            className={`rounded-md px-2.5 py-1 text-xs font-medium ${
-                              r.isActive
-                                ? 'bg-emerald-500/20 text-emerald-300'
-                                : 'bg-slate-800 text-slate-400'
-                            }`}
-                          >
-                            {r.isActive ? 'Active' : 'Disabled'}
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
+                    {data.rules.map((r) => {
+                      const loc = localizeRule(r.ruleId, r.name, r.description, lang);
+                      return (
+                        <tr key={r.ruleId} className="hover:bg-slate-800/30">
+                          <td className="py-3 pl-5 pr-3 max-w-md">
+                            <p className="font-medium text-white">
+                              <span className="font-mono text-xs text-cyan-400 mr-2">{r.ruleId}</span>
+                              {loc.name}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-400">{loc.explanation}</p>
+                          </td>
+                          <td className="py-3 pr-3 text-xs text-slate-300">
+                            {r.supportedLanguages.map((code) => localizeLanguageName(code, lang)).join(', ')}
+                          </td>
+                          <td className="py-3 pr-3 text-right whitespace-nowrap">
+                            <input
+                              type="number"
+                              aria-label={`${copy.colWeight} ${r.ruleId}`}
+                              min={1}
+                              max={60}
+                              defaultValue={r.riskWeight}
+                              onBlur={(e) => {
+                                const next = Number(e.target.value);
+                                if (next !== r.riskWeight && next >= 1 && next <= 60) {
+                                  updateRule(r, { riskWeight: next });
+                                }
+                              }}
+                              className="w-16 rounded border border-slate-700 bg-[#070D19] px-2 py-1 text-right font-mono text-xs text-white"
+                            />
+                          </td>
+                          <td className="py-3 pr-5 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              onClick={() => updateRule(r, { isActive: !r.isActive })}
+                              className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                                r.isActive
+                                  ? 'bg-emerald-500/20 text-emerald-300'
+                                  : 'bg-slate-800 text-slate-400'
+                              }`}
+                            >
+                              {r.isActive ? copy.active : copy.disabled}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -401,7 +396,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                   className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/70 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-700"
                 >
                   <Download className="h-3.5 w-3.5 text-cyan-400" />
-                  Export Verified JSON
+                  {copy.exportBtn}
                 </button>
               </div>
               <div className="glass-panel rounded-xl divide-y divide-slate-800/70">
@@ -410,8 +405,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                     <div className="space-y-1 max-w-2xl">
                       <p className="text-sm text-white">{rep.anonymizedMessage}</p>
                       <p className="text-xs text-slate-400">
-                        Report #{rep.id} · {LANGUAGE_LABELS[rep.language] || rep.language} ·{' '}
-                        {rep.scamCategorySlug} ·{' '}
+                        {copy.reportLabel(rep.id)} · {localizeLanguageName(rep.language, lang)} ·{' '}
+                        {localizeCategory(rep.scamCategorySlug, lang)} ·{' '}
                         <span
                           className={
                             rep.status === 'verified'
@@ -421,7 +416,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                                 : 'text-amber-300'
                           }
                         >
-                          {rep.status}
+                          {localizeReportStatus(rep.status, lang)}
                         </span>
                       </p>
                     </div>
@@ -431,14 +426,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                         onClick={() => reviewReport(rep.id, 'verified')}
                         className="rounded-md bg-emerald-600/25 px-3 py-1.5 text-xs font-medium text-emerald-200 hover:bg-emerald-600/40"
                       >
-                        Verify
+                        {copy.verifyBtn}
                       </button>
                       <button
                         type="button"
                         onClick={() => reviewReport(rep.id, 'rejected')}
                         className="rounded-md bg-rose-600/25 px-3 py-1.5 text-xs font-medium text-rose-200 hover:bg-rose-600/40"
                       >
-                        Reject
+                        {copy.rejectBtn}
                       </button>
                     </div>
                   </div>
@@ -453,10 +448,10 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-800 text-xs text-slate-400">
-                      <th className="py-3 pl-5 pr-3 font-medium">Email</th>
-                      <th className="py-3 pr-3 font-medium">Provider</th>
-                      <th className="py-3 pr-3 font-medium">Role</th>
-                      <th className="py-3 pr-5 text-right font-medium">Action</th>
+                      <th className="py-3 pl-5 pr-3 font-medium">{copy.colEmail}</th>
+                      <th className="py-3 pr-3 font-medium">{copy.colProvider}</th>
+                      <th className="py-3 pr-3 font-medium">{copy.colRole}</th>
+                      <th className="py-3 pr-5 text-right font-medium">{copy.colAction}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
@@ -464,14 +459,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                       <tr key={u.id}>
                         <td className="py-3 pl-5 pr-3 text-white">{u.email}</td>
                         <td className="py-3 pr-3 text-xs text-slate-400">{u.authProvider}</td>
-                        <td className="py-3 pr-3 text-xs font-mono text-cyan-300">{u.role}</td>
+                        <td className="py-3 pr-3 text-xs font-mono text-cyan-300">
+                          {u.role === 'admin' ? copy.roleAdmin : copy.roleUser}
+                        </td>
                         <td className="py-3 pr-5 text-right">
                           <button
                             type="button"
                             onClick={() => toggleUserRole(u.id, u.role)}
                             className="rounded border border-slate-700 px-2.5 py-1 text-xs text-slate-200 hover:bg-slate-800"
                           >
-                            Switch to {u.role === 'admin' ? 'user' : 'admin'}
+                            {u.role === 'admin' ? copy.switchToUser : copy.switchToAdmin}
                           </button>
                         </td>
                       </tr>
@@ -486,7 +483,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
             <div className="space-y-5">
               <form onSubmit={addDatasetSample} className="glass-panel rounded-xl p-5 space-y-3">
                 <h2 className="text-sm font-semibold text-white">
-                  Add Labelled Sample ({data.datasets[0]?.name})
+                  {copy.addSampleTitle(data.datasets[0]?.name || '')}
                 </h2>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <select
@@ -494,8 +491,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                     onChange={(e) => setSampleLabel(e.target.value as 'scam' | 'legitimate')}
                     className="rounded-lg border border-slate-700 bg-[#070D19] px-3 py-2 text-xs text-white"
                   >
-                    <option value="scam">Scam</option>
-                    <option value="legitimate">Legitimate</option>
+                    <option value="scam">{copy.labelScam}</option>
+                    <option value="legitimate">{copy.labelLegit}</option>
                   </select>
                   <select
                     value={sampleLang}
@@ -504,7 +501,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                   >
                     {(['en', 'si', 'ta', 'singlish', 'tanglish', 'mixed'] as const).map((l) => (
                       <option key={l} value={l}>
-                        {LANGUAGE_LABELS[l]}
+                        {localizeLanguageName(l, lang)}
                       </option>
                     ))}
                   </select>
@@ -513,8 +510,8 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                     onChange={(e) => setSampleSplit(e.target.value as 'train' | 'test')}
                     className="rounded-lg border border-slate-700 bg-[#070D19] px-3 py-2 text-xs text-white"
                   >
-                    <option value="train">Train split</option>
-                    <option value="test">Held-out Test split</option>
+                    <option value="train">{copy.splitTrain}</option>
+                    <option value="test">{copy.splitTest}</option>
                   </select>
                 </div>
                 <div className="flex gap-3">
@@ -524,14 +521,14 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                     minLength={6}
                     value={sampleText}
                     onChange={(e) => setSampleText(e.target.value)}
-                    placeholder="Anonymized sample message..."
+                    placeholder={copy.samplePlaceholder}
                     className="flex-1 rounded-lg border border-slate-700 bg-[#070D19] px-3 py-2 text-xs text-white"
                   />
                   <button
                     type="submit"
                     className="rounded-lg bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500"
                   >
-                    Add Sample
+                    {copy.addSampleBtn}
                   </button>
                 </div>
               </form>
@@ -541,7 +538,9 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                   <div key={s.id} className="p-4 flex items-center justify-between gap-4 text-xs">
                     <p className="text-slate-200 truncate">{s.textContent}</p>
                     <span className="font-mono text-slate-400 shrink-0">
-                      {s.label} · {s.language} · {s.split}
+                      {s.label === 'scam' ? copy.labelScam : copy.labelLegit} ·{' '}
+                      {localizeLanguageName(s.language, lang)} ·{' '}
+                      {s.split === 'train' ? copy.splitTrain : copy.splitTest}
                     </span>
                   </div>
                 ))}
@@ -552,7 +551,7 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
           {tab === 'logs' && (
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
               <div className="glass-panel rounded-xl p-5 space-y-3">
-                <h2 className="text-sm font-semibold text-white">Audit Logs</h2>
+                <h2 className="text-sm font-semibold text-white">{copy.auditLogsTitle}</h2>
                 <div className="divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
                   {data.auditLogs.map((log) => (
                     <div key={log.id} className="py-2.5 text-xs">
@@ -565,16 +564,16 @@ export const AdminView: React.FC<AdminViewProps> = ({ authToken, currentUser, on
                 </div>
               </div>
               <div className="glass-panel rounded-xl p-5 space-y-3">
-                <h2 className="text-sm font-semibold text-white">Threat Intelligence Logs</h2>
+                <h2 className="text-sm font-semibold text-white">{copy.threatLogsTitle}</h2>
                 <div className="divide-y divide-slate-800/70 max-h-80 overflow-y-auto">
-                  {data.threatIntelLogs.map((t) => (
-                    <div key={t.id} className="py-2.5 text-xs flex items-center justify-between gap-2">
+                  {data.threatIntelLogs.map((item) => (
+                    <div key={item.id} className="py-2.5 text-xs flex items-center justify-between gap-2">
                       <div>
-                        <p className="font-mono text-slate-200">{t.normalizedHost}</p>
-                        <p className="text-[11px] text-slate-500">{new Date(t.checkedAt).toLocaleString()}</p>
+                        <p className="font-mono text-slate-200">{item.normalizedHost}</p>
+                        <p className="text-[11px] text-slate-500">{new Date(item.checkedAt).toLocaleString()}</p>
                       </div>
                       <span className="font-mono text-[11px] text-cyan-300">
-                        {t.status} · {t.staticRiskScore}
+                        {item.status} · {item.staticRiskScore}
                       </span>
                     </div>
                   ))}

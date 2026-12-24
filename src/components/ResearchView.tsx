@@ -10,9 +10,11 @@ import {
   YAxis,
 } from 'recharts';
 import { AlertTriangle, FlaskConical, Server } from 'lucide-react';
-import { LANGUAGE_LABELS, type EvaluationRow } from '../types/app.ts';
+import type { EvaluationRow } from '../types/app.ts';
 import { apiJson } from '../lib/api.ts';
 import { useLanguage } from '../lib/i18n.tsx';
+import { localizeLanguageName } from '../lib/i18nResults.ts';
+import { RESEARCH_COPY } from '../lib/i18nContent.ts';
 
 interface ResearchResponse {
   modelVersions: Array<{
@@ -45,14 +47,9 @@ interface ResearchResponse {
   }>;
 }
 
-const APPROACH_LABELS: Record<string, string> = {
-  rule_based: 'Rule-Based (R01–R12)',
-  ml_tfidf_logreg: 'ML (TF-IDF + LogReg)',
-  hybrid: 'Hybrid (Rules + ML)',
-};
-
 export const ResearchView: React.FC = () => {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
+  const copy = RESEARCH_COPY[lang];
   const [data, setData] = useState<ResearchResponse | null>(null);
   const [slice, setSlice] = useState('all');
   const [tab, setTab] = useState<'evaluation' | 'architecture'>('evaluation');
@@ -90,13 +87,20 @@ export const ResearchView: React.FC = () => {
       const subset = data.evaluations.filter((e) => e.languageSlice === code);
       const getF1 = (app: string) => subset.find((s) => s.approach === app)?.f1Score ?? 0;
       return {
-        name: code === 'all' ? 'All Held-Out' : LANGUAGE_LABELS[code] || code,
+        name: code === 'all' ? copy.allHeldOut : localizeLanguageName(code, lang),
         Rules: getF1('rule_based'),
         ML: getF1('ml_tfidf_logreg'),
         Hybrid: getF1('hybrid'),
       };
     });
-  }, [data]);
+  }, [data, lang, copy.allHeldOut]);
+
+  const seriesLabel = (value: string) => {
+    if (value === 'Rules') return copy.seriesRules;
+    if (value === 'ML') return copy.seriesMl;
+    if (value === 'Hybrid') return copy.seriesHybrid;
+    return value;
+  };
 
   return (
     <div className="space-y-6">
@@ -139,7 +143,7 @@ export const ResearchView: React.FC = () => {
           <div className="h-64 rounded-xl border border-slate-800 bg-slate-900/50 animate-pulse" />
         ) : error || !data ? (
           <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 p-6 text-sm text-rose-200">
-            {error || 'Evaluation metrics are currently unavailable.'}
+            {lang === 'en' ? error || copy.unavailableError : copy.loadError}
           </div>
         ) : (
           <div className="space-y-6">
@@ -148,14 +152,10 @@ export const ResearchView: React.FC = () => {
               <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300 mt-0.5" />
               <div>
                 <p className="font-semibold text-amber-200">
-                  Measured on Illustrative Research Corpus (Zero Data Leakage)
+                  {copy.noticeTitle}
                 </p>
                 <p className="mt-1">
-                  All numbers below are genuinely computed by running our Rule Engine and in-process
-                  TF-IDF + Logistic Regression model on the held-out <span className="font-mono">{data.splitSummary.test}-message test split</span>{' '}
-                  (trained strictly on the separate <span className="font-mono">{data.splitSummary.train}-message train split</span>).
-                  Because individual language slices are small, accuracy varies across languages—expand
-                  with larger labelled Sri Lankan datasets before citing production-level accuracy.
+                  {copy.noticeBody(data.splitSummary.train, data.splitSummary.test)}
                 </p>
               </div>
             </div>
@@ -173,7 +173,7 @@ export const ResearchView: React.FC = () => {
                       : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                   }`}
                 >
-                  {code === 'all' ? t.research.allLanguages : LANGUAGE_LABELS[code]}
+                  {code === 'all' ? t.research.allLanguages : localizeLanguageName(code, lang)}
                 </button>
               ))}
             </div>
@@ -182,12 +182,13 @@ export const ResearchView: React.FC = () => {
             <div className="glass-panel rounded-xl p-5 overflow-hidden">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-semibold text-white">
-                  Approach Comparison — {slice === 'all' ? 'All Languages' : LANGUAGE_LABELS[slice]}
+                  {copy.comparisonTitle(
+                    slice === 'all' ? t.research.allLanguages : localizeLanguageName(slice, lang),
+                  )}
                 </h2>
                 {sliceRows[0] && (
                   <span className="text-xs font-mono text-slate-400">
-                    n = {sliceRows[0].sampleCount} held-out test samples
-                    {sliceRows[0].sampleCount < 15 ? ' · Low sample size' : ''}
+                    {copy.sampleCountText(sliceRows[0].sampleCount)}
                   </span>
                 )}
               </div>
@@ -196,20 +197,20 @@ export const ResearchView: React.FC = () => {
                 <table className="w-full text-left text-sm">
                   <thead>
                     <tr className="border-b border-slate-800 text-xs text-slate-400">
-                      <th className="py-2.5 pr-4 font-medium">Approach</th>
-                      <th className="py-2.5 pr-3 text-right font-medium">Accuracy</th>
-                      <th className="py-2.5 pr-3 text-right font-medium">Precision</th>
-                      <th className="py-2.5 pr-3 text-right font-medium">Recall</th>
-                      <th className="py-2.5 pr-3 text-right font-medium">F1-Score</th>
-                      <th className="py-2.5 pr-3 text-right font-medium">FPR</th>
-                      <th className="py-2.5 text-right font-medium">FNR</th>
+                      <th className="py-2.5 pr-4 font-medium">{copy.colApproach}</th>
+                      <th className="py-2.5 pr-3 text-right font-medium">{copy.colAccuracy}</th>
+                      <th className="py-2.5 pr-3 text-right font-medium">{copy.colPrecision}</th>
+                      <th className="py-2.5 pr-3 text-right font-medium">{copy.colRecall}</th>
+                      <th className="py-2.5 pr-3 text-right font-medium">{copy.colF1}</th>
+                      <th className="py-2.5 pr-3 text-right font-medium">{copy.colFpr}</th>
+                      <th className="py-2.5 text-right font-medium">{copy.colFnr}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-800/70">
                     {sliceRows.map((row) => (
                       <tr key={row.id} className="hover:bg-slate-800/35">
                         <td className="py-3 pr-4 font-medium text-white whitespace-nowrap">
-                          {APPROACH_LABELS[row.approach] || row.approach}
+                          {copy.approaches[row.approach] || row.approach}
                         </td>
                         <td className="py-3 pr-3 text-right font-mono text-slate-200 tabular-nums">
                           {row.accuracy}%
@@ -240,7 +241,7 @@ export const ResearchView: React.FC = () => {
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="glass-panel rounded-xl p-5 lg:col-span-8">
                 <h2 className="text-base font-semibold text-white mb-4">
-                  F1-Score by Language Slice
+                  {copy.chartTitle}
                 </h2>
                 <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -249,6 +250,7 @@ export const ResearchView: React.FC = () => {
                       <XAxis dataKey="name" tick={{ fill: '#CBD5E1', fontSize: 11 }} axisLine={false} tickLine={false} />
                       <YAxis domain={[0, 100]} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
                       <Tooltip
+                        formatter={(value, name) => [value, seriesLabel(String(name))]}
                         contentStyle={{
                           backgroundColor: '#0F182C',
                           border: '1px solid rgba(148,163,184,0.2)',
@@ -257,10 +259,13 @@ export const ResearchView: React.FC = () => {
                           fontSize: '12px',
                         }}
                       />
-                      <Legend wrapperStyle={{ fontSize: '12px', color: '#CBD5E1' }} />
-                      <Bar dataKey="Rules" fill="#64748B" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="ML" fill="#3B82F6" radius={[3, 3, 0, 0]} />
-                      <Bar dataKey="Hybrid" fill="#06B6D4" radius={[3, 3, 0, 0]} />
+                      <Legend
+                        formatter={(value) => seriesLabel(String(value))}
+                        wrapperStyle={{ fontSize: '12px', color: '#CBD5E1' }}
+                      />
+                      <Bar dataKey="Rules" name={copy.seriesRules} fill="#64748B" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="ML" name={copy.seriesMl} fill="#3B82F6" radius={[3, 3, 0, 0]} />
+                      <Bar dataKey="Hybrid" name={copy.seriesHybrid} fill="#06B6D4" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -268,49 +273,51 @@ export const ResearchView: React.FC = () => {
 
               <div className="glass-panel rounded-xl p-5 lg:col-span-4 space-y-4">
                 <h2 className="text-base font-semibold text-white">
-                  Hybrid Confusion Matrix
+                  {copy.matrixTitle}
                 </h2>
                 {hybridRow && (
                   <div className="grid grid-cols-2 gap-3 text-center">
                     <div className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 p-4">
-                      <p className="text-xs text-emerald-300">True Positive</p>
+                      <p className="text-xs text-emerald-300">{copy.tp}</p>
                       <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
                         {hybridRow.truePositives}
                       </p>
-                      <p className="text-[11px] text-slate-400">Scam caught</p>
+                      <p className="text-[11px] text-slate-400">{copy.tpSub}</p>
                     </div>
                     <div className="rounded-lg border border-rose-500/35 bg-rose-500/10 p-4">
-                      <p className="text-xs text-rose-300">False Positive</p>
+                      <p className="text-xs text-rose-300">{copy.fp}</p>
                       <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
                         {hybridRow.falsePositives}
                       </p>
-                      <p className="text-[11px] text-slate-400">Safe flagged</p>
+                      <p className="text-[11px] text-slate-400">{copy.fpSub}</p>
                     </div>
                     <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-4">
-                      <p className="text-xs text-amber-300">False Negative</p>
+                      <p className="text-xs text-amber-300">{copy.fn}</p>
                       <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
                         {hybridRow.falseNegatives}
                       </p>
-                      <p className="text-[11px] text-slate-400">Scam missed</p>
+                      <p className="text-[11px] text-slate-400">{copy.fnSub}</p>
                     </div>
                     <div className="rounded-lg border border-sky-500/35 bg-sky-500/10 p-4">
-                      <p className="text-xs text-sky-300">True Negative</p>
+                      <p className="text-xs text-sky-300">{copy.tn}</p>
                       <p className="mt-1 font-mono text-2xl font-bold text-white tabular-nums">
                         {hybridRow.trueNegatives}
                       </p>
-                      <p className="text-[11px] text-slate-400">Safe cleared</p>
+                      <p className="text-[11px] text-slate-400">{copy.tnSub}</p>
                     </div>
                   </div>
                 )}
 
                 <div className="border-t border-slate-800 pt-3">
-                  <p className="text-xs font-medium text-slate-300 mb-2">Corpus Split by Language</p>
+                  <p className="text-xs font-medium text-slate-300 mb-2">{copy.corpusSplitTitle}</p>
                   <div className="space-y-1 text-xs font-mono text-slate-400">
                     {data.corpusStatsByLanguage.map((s) => (
-                      <div key={s.language} className="flex justify-between">
-                        <span className="font-sans text-slate-300">{LANGUAGE_LABELS[s.language]}</span>
+                      <div key={s.language} className="flex justify-between gap-2">
+                        <span className="font-sans text-slate-300">
+                          {localizeLanguageName(s.language, lang)}
+                        </span>
                         <span className="tabular-nums">
-                          {s.train} train / {s.test} test
+                          {copy.splitCounts(s.train, s.test)}
                         </span>
                       </div>
                     ))}
@@ -323,32 +330,22 @@ export const ResearchView: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <div className="glass-panel rounded-xl p-6 space-y-3">
-            <h2 className="text-base font-semibold text-white">Runtime Architecture</h2>
-            <p className="text-sm leading-relaxed text-slate-300">
-              This interactive web app runs full-stack on React, TypeScript, Tailwind CSS, Express,
-              and PostgreSQL (Supabase / Cloud SQL with Drizzle ORM), executing real in-process hybrid
-              detection (R01–R12 context-aware rules + TF-IDF Logistic Regression).
-            </p>
+            <h2 className="text-base font-semibold text-white">{copy.archTitle}</h2>
+            <p className="text-sm leading-relaxed text-slate-300">{copy.archBody}</p>
             <ul className="space-y-2 text-xs text-slate-300 border-t border-slate-800 pt-3">
-              <li>• 14 relational PostgreSQL tables with foreign keys, indexes, and timestamps.</li>
-              <li>• Modular <span className="font-mono text-cyan-300">ScamClassifier</span> interface ready to plug in a Python FastAPI service via <span className="font-mono">PYTHON_ML_API_URL</span>.</li>
-              <li>• Server-side Google Safe Browsing v4 proxy layer with strict timeout and honest unavailable states.</li>
-              <li>• Dual auth supporting Google Sign-In (Firebase Admin verification) and scrypt-hashed email/password accounts.</li>
+              {copy.archBullets.map((item, i) => (
+                <li key={i}>• {item}</li>
+              ))}
             </ul>
           </div>
 
           <div className="glass-panel rounded-xl p-6 space-y-3">
-            <h2 className="text-base font-semibold text-white">Companion Python FastAPI Package</h2>
-            <p className="text-sm leading-relaxed text-slate-300">
-              A ready-to-deploy companion backend lives in <span className="font-mono text-cyan-300">python_backend/</span>{' '}
-              for external research hosting on Render or Railway with scikit-learn (TF-IDF + Logistic Regression / Linear SVM) and optional Hugging Face XLM-RoBERTa support.
-            </p>
+            <h2 className="text-base font-semibold text-white">{copy.pyTitle}</h2>
+            <p className="text-sm leading-relaxed text-slate-300">{copy.pyBody}</p>
             <div className="rounded-lg bg-[#070D19] p-3.5 font-mono text-xs text-slate-300 space-y-1">
-              <p>python_backend/main.py — FastAPI REST endpoints</p>
-              <p>python_backend/ml_pipeline.py — sklearn TF-IDF + LogReg &amp; SVM</p>
-              <p>python_backend/safe_browsing.py — Safe Browsing v4 client</p>
-              <p>python_backend/schema.sql — Portable PostgreSQL DDL</p>
-              <p>python_backend/DEPLOYMENT.md — Vercel + Render setup guide</p>
+              {copy.pyFiles.map((line, i) => (
+                <p key={i}>{line}</p>
+              ))}
             </div>
           </div>
         </div>
