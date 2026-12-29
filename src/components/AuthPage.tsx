@@ -18,9 +18,12 @@ import { useLanguage, type UiLanguage } from '../lib/i18n.tsx';
 import { AUTH_COPY, AUTH_PANEL_COPY } from '../lib/i18nContent.ts';
 import { localizeLanguageOption } from '../lib/i18nResults.ts';
 import { Logo } from './Logo.tsx';
+import { getAssetImage } from '../lib/images.ts';
 import type { AuthUser } from '../types/app.ts';
 
-import authPortalImg from '../assets/images/auth_security_portal_1798530023811.jpg';
+const authPortalImg =
+  getAssetImage('auth_security_portal_1798530023811.jpg') ??
+  getAssetImage('cyberguard_hero_shield_1797665355674.jpg');
 
 export type AuthMode = 'login' | 'register' | 'forgot';
 
@@ -141,12 +144,17 @@ export const AuthPage: React.FC<AuthPageProps> = ({
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(6,182,212,0.18),transparent_60%),linear-gradient(160deg,#070d19_0%,#0c1730_55%,#070d19_100%)]"
           aria-hidden="true"
         />
-        <img
-          src={authPortalImg}
-          alt="Layered dark glass cryptographic vault with cyan circuit veins"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-85 cg-ken-burns"
-        />
+        {authPortalImg && (
+          <img
+            src={authPortalImg}
+            alt="Layered dark glass cryptographic vault with cyan circuit veins"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              e.currentTarget.style.display = 'none';
+            }}
+            className="absolute inset-0 h-full w-full object-cover object-center opacity-85 cg-ken-burns"
+          />
+        )}
         {/* Navy gradient scrim */}
         <div
           className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,25,0.82)_0%,rgba(7,13,25,0.34)_40%,rgba(7,13,25,0.92)_100%)]"

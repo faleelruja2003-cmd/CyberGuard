@@ -15,12 +15,8 @@ import {
 import { Logo } from './Logo.tsx';
 import { useLanguage, type UiLanguage } from '../lib/i18n.tsx';
 import { LANDING_COPY } from '../lib/i18nContent.ts';
-import type { AuthUser, ViewId } from '../types/app.ts';
-
-import heroNetworkImg from '../assets/images/landing_cyber_network_1798530021923.jpg';
-import heroShieldImg from '../assets/images/landing_shield_vault_1798530023065.jpg';
-import heroRadarImg from '../assets/images/landing_threat_radar_1798530023005.jpg';
-import heroExistingShieldImg from '../assets/images/cyberguard_hero_shield_1797665355674.jpg';
+import { getAssetImage } from '../lib/images.ts';
+import { HERO_SHIELD_IMG, type AuthUser, type ViewId } from '../types/app.ts';
 
 interface LandingPageProps {
   currentUser: AuthUser | null;
@@ -28,11 +24,26 @@ interface LandingPageProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
 }
 
+const FALLBACK_HERO_IMG =
+  getAssetImage('cyberguard_hero_shield_1797665355674.jpg') ?? HERO_SHIELD_IMG;
+
 const HERO_SLIDES = [
-  { src: heroNetworkImg, alt: 'Global digital network cybersecurity visualization' },
-  { src: heroShieldImg, alt: 'Layered smoked-glass digital shield over navy architectural grid' },
-  { src: heroRadarImg, alt: 'Concentric cyan radar arcs across frosted glass defense horizon' },
-  { src: heroExistingShieldImg, alt: 'CyberGuard illuminated shield emblem in midnight navy' },
+  {
+    src: getAssetImage('landing_cyber_network_1798530021923.jpg') ?? FALLBACK_HERO_IMG,
+    alt: 'Global digital network cybersecurity visualization',
+  },
+  {
+    src: getAssetImage('landing_shield_vault_1798530023065.jpg') ?? FALLBACK_HERO_IMG,
+    alt: 'Layered smoked-glass digital shield over navy architectural grid',
+  },
+  {
+    src: getAssetImage('landing_threat_radar_1798530023005.jpg') ?? FALLBACK_HERO_IMG,
+    alt: 'Concentric cyan radar arcs across frosted glass defense horizon',
+  },
+  {
+    src: FALLBACK_HERO_IMG,
+    alt: 'CyberGuard illuminated shield emblem in midnight navy',
+  },
 ];
 
 export const LandingPage: React.FC<LandingPageProps> = ({
@@ -264,7 +275,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           const isActive = idx === activeSlide;
           return (
             <div
-              key={slide.src}
+              key={`${slide.alt}-${idx}`}
               className={`absolute inset-0 transition-opacity duration-[1400ms] ease-out ${
                 isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
               }`}
@@ -274,6 +285,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 src={slide.src}
                 alt={slide.alt}
                 referrerPolicy="no-referrer"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                }}
                 className={`h-full w-full object-cover object-center ${
                   isActive ? 'cg-ken-burns' : 'scale-100'
                 }`}
