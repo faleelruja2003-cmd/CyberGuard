@@ -761,3 +761,439 @@ export const AUTH_COPY = {
     closeAria: 'உள்நுழைவு சாளரத்தை மூடு',
   },
 } as const;
+
+export const AUTH_PANEL_COPY = {
+  en: {
+    backToHome: 'Back to home',
+    backToDashboard: 'Back to dashboard',
+    panelHeading: 'Explainable protection built for Sri Lanka',
+    panelBody:
+      'Sign in to keep your scan history organized, track suspicious links, and contribute anonymized scam reports across English, Sinhala, and Tamil.',
+    panelPoints: [
+      {
+        title: 'Hybrid rule and ML inspection',
+        detail: 'Transparent R01–R12 risk triggers combined with multilingual TF-IDF classification.',
+      },
+      {
+        title: 'Privacy-conscious handling',
+        detail: 'Submitted reports can be anonymized before review and never expose your credentials.',
+      },
+      {
+        title: 'Role-verified administration',
+        detail: 'Server-side Firebase token checks protect rule management and verified dataset curation.',
+      },
+    ],
+    footerNote: 'No account is required to scan messages or check suspicious URLs.',
+    switchToRegister: 'New to CyberGuard?',
+    switchToRegisterLink: 'Create an account',
+    switchToLogin: 'Already have an account?',
+    switchToLoginLink: 'Sign in',
+    showPassword: 'Show password',
+    hidePassword: 'Hide password',
+  },
+  si: {
+    backToHome: 'මුල් පිටුවට',
+    backToDashboard: 'උපකරණ පුවරුවට',
+    panelHeading: 'ශ්‍රී ලංකාව වෙනුවෙන් නිර්මාණය කළ විනිවිදභාවයෙන් යුත් ආරක්ෂාව',
+    panelBody:
+      'ඔබේ ස්කෑන් ඉතිහාසය සුරැකීමට, සැක සහිත සබැඳි පරීක්ෂා කිරීමට සහ සිංහල, දෙමළ හා ඉංග්‍රීසි භාෂාවලින් නිර්නාමික වංචා වාර්තා එවීමට පිවිසෙන්න.',
+    panelPoints: [
+      {
+        title: 'නීති සහ ML දෙමුහුන් පරීක්ෂාව',
+        detail: 'විනිවිදභාවයෙන් යුත් R01–R12 නීති සහ බහුභාෂා TF-IDF වර්ගීකරණය එක්ව ක්‍රියා කරයි.',
+      },
+      {
+        title: 'පෞද්ගලිකත්වය සුරකින ක්‍රියාවලිය',
+        detail: 'වාර්තා සමාලෝචනයට පෙර නිර්නාමික කළ හැකි අතර ඔබේ මුරපද කිසිවිටෙක හෙළි නොවේ.',
+      },
+      {
+        title: 'සේවාදායකයෙන් තහවුරු කළ පරිපාලනය',
+        detail: 'නීති කළමනාකරණය සහ දත්ත නඩත්තුව සේවාදායක ටෝකන් සත්‍යාපනයෙන් ආරක්ෂා වේ.',
+      },
+    ],
+    footerNote: 'පණිවිඩ හෝ URL පරීක්ෂා කිරීමට ගිණුමක් අවශ්‍ය නොවේ.',
+    switchToRegister: 'CyberGuard වෙත අලුත්ද?',
+    switchToRegisterLink: 'ගිණුමක් සාදන්න',
+    switchToLogin: 'දැනටමත් ගිණුමක් තිබේද?',
+    switchToLoginLink: 'පිවිසෙන්න',
+    showPassword: 'මුරපදය පෙන්වන්න',
+    hidePassword: 'මුරපදය සඟවන්න',
+  },
+  ta: {
+    backToHome: 'முகப்புப் பக்கத்திற்கு',
+    backToDashboard: 'டாஷ்போர்டுக்கு',
+    panelHeading: 'இலங்கைக்கான விளக்கக்கூடிய இணையப் பாதுகாப்பு',
+    panelBody:
+      'உங்கள் ஸ்கேன் வரலாற்றைச் சேமிக்கவும், சந்தேகத்திற்குரிய இணைப்புகளைப் பின்தொடரவும், தமிழ், சிங்களம் மற்றும் ஆங்கிலத்தில் மோசடிப் புகார்களை அனுப்பவும் உள்நுழையவும்.',
+    panelPoints: [
+      {
+        title: 'விதி மற்றும் ML கலப்பின ஆய்வு',
+        detail: 'வெளிப்படையான R01–R12 அபாய விதிகளுடன் பன்மொழி TF-IDF வகைப்பாடு இணைந்து செயல்படும்.',
+      },
+      {
+        title: 'தனியுரிமையைப் பாதுகாக்கும் அமைப்பு',
+        detail: 'சமர்ப்பிக்கும் புகார்களைப் பெயர் மறைத்து அனுப்பலாம்; கடவுச்சொற்கள் பாதுகாப்பாகக் குறியாக்கப்படும்.',
+      },
+      {
+        title: 'சர்வர் பக்க நிர்வாகப் பாதுகாப்பு',
+        detail: 'விதி மேலாண்மை மற்றும் தரவுத் தொகுப்புப் பராமரிப்பு Firebase டோக்கன் சரிபார்ப்பால் பாதுகாக்கப்படும்.',
+      },
+    ],
+    footerNote: 'செய்திகள் அல்லது இணைப்புகளை ஸ்கேன் செய்ய கணக்கு தேவையில்லை.',
+    switchToRegister: 'CyberGuard இல் புதியவரா?',
+    switchToRegisterLink: 'கணக்கை உருவாக்கு',
+    switchToLogin: 'ஏற்கனவே கணக்கு உள்ளதா?',
+    switchToLoginLink: 'உள்நுழைக',
+    showPassword: 'கடவுச்சொல்லைக் காட்டு',
+    hidePassword: 'கடவுச்சொல்லை மறை',
+  },
+} as const;
+
+export const LANDING_COPY = {
+  en: {
+    nav: {
+      capabilities: 'Capabilities',
+      languages: 'Languages',
+      howItWorks: 'How it works',
+      research: 'Research',
+      signIn: 'Sign in',
+      openDashboard: 'Open dashboard',
+    },
+    hero: {
+      meta: 'Sri Lanka · Multilingual Explainable AI',
+      title: 'Intelligent Scam Defense Across Every Language',
+      subtitle:
+        'CyberGuard inspects suspicious SMS, WhatsApp messages, and phishing links across English, Sinhala, Tamil, Singlish, Tanglish, and code-mixed text—showing exactly why a message looks risky and what to do next.',
+      primaryCta: 'Open dashboard',
+      secondaryCta: 'Scan a message now',
+      tertiaryCta: 'Create free account',
+      languageLine: 'English · සිංහල · தமிழ் · Singlish · Tanglish · Code-Mixed',
+      slideLabel: 'Scene',
+      slides: [
+        'Global threat network analysis',
+        'Layered glass shield protection',
+        'Real-time URL arc inspection',
+        'Explainable multilingual defense',
+      ],
+    },
+    capabilities: {
+      eyebrow: 'Core protection',
+      title: 'Built to explain every verdict, not just score it',
+      subtitle:
+        'Every tool connects directly to the CyberGuard hybrid engine, PostgreSQL storage, and trilingual safety guidance.',
+      cards: {
+        message: {
+          title: 'Multilingual Message Scanner',
+          body: 'Combine transparent R01–R12 context rules with a trained TF-IDF classifier to detect OTP traps, bank impersonation, fake jobs, parcel fees, and prize scams.',
+          meta: 'Script detection · Highlighted triggers · Actionable advice',
+          cta: 'Launch scanner',
+        },
+        url: {
+          title: 'Static URL & Link Checker',
+          body: 'Spot lookalike domains, IP-literal links, risky TLDs, credential paths, and Google Safe Browsing matches before visiting an unfamiliar site.',
+          meta: 'Heuristic analysis · Safe Browsing v4',
+          cta: 'Check a link',
+        },
+        report: {
+          title: 'Community Scam Reporting',
+          body: 'Share suspicious messages anonymously to strengthen local awareness. Administrators review, verify, and curate reports with audit logging.',
+          meta: 'Anonymized submission · Admin review queue',
+          cta: 'Report a scam',
+        },
+        learn: {
+          title: 'Categories & Safety Learning',
+          body: 'Explore eight common Sri Lankan fraud patterns and practical step-by-step guidance available in English, Sinhala, and Tamil.',
+          meta: '8 scam categories · Plain-language guides',
+          cta: 'Explore guides',
+        },
+      },
+    },
+    languagesSection: {
+      eyebrow: 'Language-aware detection',
+      title: 'Six Sri Lankan ways people actually text',
+      subtitle:
+        'Instead of relying only on external translation, CyberGuard detects script proportions and analyzes native and transliterated phrasing directly.',
+      items: [
+        { name: 'English', native: 'EN', note: 'Banking, courier, telecom, and OTP phishing lures.' },
+        { name: 'Sinhala', native: 'සිංහල', note: 'Unicode script detection with localized rule cues.' },
+        { name: 'Tamil', native: 'தமிழ்', note: 'Unicode script detection with Tamil guidance.' },
+        { name: 'Singlish', native: 'Romanized SI', note: 'Sinhala written in Latin characters over SMS.' },
+        { name: 'Tanglish', native: 'Romanized TA', note: 'Tamil written in Latin characters on WhatsApp.' },
+        { name: 'Code-Mixed', native: 'EN + SI / TA', note: 'Real-world mixed messages combining scripts.' },
+      ],
+    },
+    workflow: {
+      eyebrow: 'How it works',
+      title: 'From suspicious message to clear decision in three steps',
+      steps: [
+        {
+          step: '01',
+          title: 'Paste text or a URL',
+          body: 'Drop in an SMS, chat message, or link without exposing your account details.',
+        },
+        {
+          step: '02',
+          title: 'Hybrid engine explains the risk',
+          body: 'Script detection, R01–R12 rules, and TF-IDF similarity score the content and surface the exact phrases that fired.',
+        },
+        {
+          step: '03',
+          title: 'Act safely in your language',
+          body: 'Read tailored safety advice in English, Sinhala, or Tamil, inspect any embedded URL, or submit an anonymized report.',
+        },
+      ],
+      researchLink: 'Inspect zero-leakage evaluation metrics',
+      proofNote:
+        'Evaluation metrics are measured on a held-out test split with no data leakage—inspect the confusion matrix and per-language F1 scores directly inside Research & Eval.',
+    },
+    cta: {
+      title: 'Stay ahead of everyday online scams',
+      subtitle:
+        'Open the full CyberGuard dashboard immediately with no login required, or sign in to keep your personal scan history.',
+      primary: 'Open dashboard',
+      secondary: 'Sign in or register',
+    },
+    footer: {
+      tagline: 'Explainable multilingual scam detection research platform for Sri Lanka.',
+      links: {
+        dashboard: 'Dashboard',
+        scanner: 'Message Scanner',
+        urlChecker: 'URL Checker',
+        research: 'Research & Eval',
+        signIn: 'Sign In',
+      },
+      rights: '© 2026 CyberGuard · BICT (Hons) Research Project',
+    },
+  },
+  si: {
+    nav: {
+      capabilities: 'හැකියාවන්',
+      languages: 'භාෂා',
+      howItWorks: 'ක්‍රියා කරන ආකාරය',
+      research: 'පර්යේෂණ',
+      signIn: 'පිවිසෙන්න',
+      openDashboard: 'පුවරුව අරින්න',
+    },
+    hero: {
+      meta: 'ශ්‍රී ලංකාව · බහුභාෂා පැහැදිලි කළ හැකි AI',
+      title: 'සෑම භාෂාවකින්ම බුද්ධිමත් වංචා ආරක්ෂාව',
+      subtitle:
+        'CyberGuard මගින් සිංහල, දෙමළ, ඉංග්‍රීසි, Singlish, Tanglish සහ මිශ්‍ර භාෂා පණිවිඩ හා සැක සහිත සබැඳි පරීක්ෂා කර අවදානමට හේතුව සහ ඊළඟට කළ යුතු දේ පැහැදිලිව පෙන්වයි.',
+      primaryCta: 'පුවරුව අරින්න',
+      secondaryCta: 'පණිවිඩයක් ස්කෑන් කරන්න',
+      tertiaryCta: 'නොමිලේ ගිණුමක් සාදන්න',
+      languageLine: 'English · සිංහල · தமிழ் · Singlish · Tanglish · මිශ්‍ර භාෂා',
+      slideLabel: 'දර්ශනය',
+      slides: [
+        'ගෝලීය තර්ජන ජාල විශ්ලේෂණය',
+        'ස්ථර ගත වීදුරු ආරක්ෂණ පලිහ',
+        'ක්ෂණික URL සබැඳි පරීක්ෂාව',
+        'පැහැදිලි කළ හැකි බහුභාෂා ආරක්ෂාව',
+      ],
+    },
+    capabilities: {
+      eyebrow: 'ප්‍රධාන ආරක්ෂාව',
+      title: 'ලකුණක් පමණක් නොව, සෑම තීරණයක්ම පැහැදිලි කරන පද්ධතියක්',
+      subtitle:
+        'සෑම මෙවලමක්ම CyberGuard දෙමුහුන් එන්ජිම, PostgreSQL දත්ත ගබඩාව සහ ත්‍රිභාෂා මගපෙන්වීම් සමඟ සෘජුව සම්බන්ධ වේ.',
+      cards: {
+        message: {
+          title: 'බහුභාෂා පණිවිඩ ස්කෑනරය',
+          body: 'OTP උගුල්, බැංකු වංචා, ව්‍යාජ රැකියා, පාර්සල් ගාස්තු සහ තෑගි වංචා හඳුනා ගැනීමට R01–R12 නීති සහ TF-IDF ආකෘතිය එක්ව ක්‍රියා කරයි.',
+          meta: 'අක්ෂර හඳුනාගැනීම · ප්‍රධාන සලකුණු · ආරක්ෂක උපදෙස්',
+          cta: 'ස්කෑනරය අරින්න',
+        },
+        url: {
+          title: 'URL සහ සබැඳි පරීක්ෂකය',
+          body: 'නොදන්නා වෙබ් අඩවියකට යාමට පෙර ව්‍යාජ ඩොමේන්, IP සබැඳි, අවදානම් TLD සහ Google Safe Browsing ගැලපීම් පරීක්ෂා කරන්න.',
+          meta: 'Heuristic විශ්ලේෂණය · Safe Browsing v4',
+          cta: 'සබැඳියක් පරීක්ෂා කරන්න',
+        },
+        report: {
+          title: 'ප්‍රජා වංචා වාර්තාකරණය',
+          body: 'සැක සහිත පණිවිඩ නිර්නාමිකව බෙදාගන්න. පරිපාලකවරුන් වාර්තා සමාලෝචනය කර තහවුරු කරයි.',
+          meta: 'නිර්නාමික වාර්තා · පරිපාලක සමාලෝචනය',
+          cta: 'වංචාවක් වාර්තා කරන්න',
+        },
+        learn: {
+          title: 'වර්ගීකරණය සහ ආරක්ෂක අධ්‍යාපනය',
+          body: 'ශ්‍රී ලංකාවේ බහුලව දැකිය හැකි වංචා වර්ග අටක් සහ සරල ආරක්ෂක පියවර සිංහල, දෙමළ සහ ඉංග්‍රීසි භාෂාවලින් ඉගෙන ගන්න.',
+          meta: 'වංචා වර්ග 8 · සරල මගපෙන්වීම්',
+          cta: 'මාර්ගෝපදේශ බලන්න',
+        },
+      },
+    },
+    languagesSection: {
+      eyebrow: 'භාෂා-සංවේදී හඳුනාගැනීම',
+      title: 'ශ්‍රී ලාංකිකයින් පණිවිඩ ලියන ආකාර හයකටම සහාය',
+      subtitle:
+        'පරිවර්තනය මත පමණක් යැපෙන්නේ නැතිව, CyberGuard අක්ෂර ප්‍රමාණයන් හඳුනාගෙන ස්වදේශීය හා Singlish/Tanglish වචන සෘජුව විශ්ලේෂණය කරයි.',
+      items: [
+        { name: 'English', native: 'EN', note: 'බැංකු, කුරියර්, ටෙලිකොම් සහ OTP වංචා.' },
+        { name: 'සිංහල', native: 'Unicode SI', note: 'සිංහල අක්ෂර හඳුනාගැනීම සහ දේශීය නීති.' },
+        { name: 'தமிழ்', native: 'Unicode TA', note: 'දෙමළ අක්ෂර හඳුනාගැනීම සහ දෙමළ උපදෙස්.' },
+        { name: 'Singlish', native: 'රෝමනීකෘත SI', note: 'ඉංග්‍රීසි අකුරින් ලියූ සිංහල SMS පණිවිඩ.' },
+        { name: 'Tanglish', native: 'රෝමනීකෘත TA', note: 'ඉංග්‍රීසි අකුරින් ලියූ දෙමළ WhatsApp පණිවිඩ.' },
+        { name: 'මිශ්‍ර භාෂා', native: 'EN + SI / TA', note: 'භාෂා කිහිපයක් මිශ්‍ර කර ලියූ පණිවිඩ.' },
+      ],
+    },
+    workflow: {
+      eyebrow: 'ක්‍රියා කරන ආකාරය',
+      title: 'පියවර තුනකින් පැහැදිලි ආරක්ෂක තීරණයක්',
+      steps: [
+        {
+          step: '01',
+          title: 'පණිවිඩය හෝ URL එක අලවන්න',
+          body: 'ඔබේ පුද්ගලික ගිණුම් තොරතුරු ලබා නොදී SMS, චැට් පණිවිඩයක් හෝ සබැඳියක් ඇතුළත් කරන්න.',
+        },
+        {
+          step: '02',
+          title: 'දෙමුහුන් එන්ජිම හේතුව පෙන්වයි',
+          body: 'අක්ෂර හඳුනාගැනීම, R01–R12 නීති සහ TF-IDF ආකෘතිය මගින් අවදානම් වචන පැහැදිලිව ඉස්මතු කරයි.',
+        },
+        {
+          step: '03',
+          title: 'ඔබේ භාෂාවෙන් ආරක්ෂිත පියවර ගන්න',
+          body: 'සිංහල, දෙමළ හෝ ඉංග්‍රීසි උපදෙස් කියවන්න, සබැඳි පරීක්ෂා කරන්න හෝ නිර්නාමිකව වාර්තා කරන්න.',
+        },
+      ],
+      researchLink: 'ඇගයීම් දත්ත පරීක්ෂා කරන්න',
+      proofNote:
+        'දත්ත කාන්දුවකින් තොර පරීක්ෂණ කොටසක් මත ඇගයීම් ලකුණු ගණනය කර ඇත — ව්‍යාකූලතා න්‍යාසය සහ භාෂා අනුව F1 ලකුණු පර්යේෂණ පිටුවේ බලන්න.',
+    },
+    cta: {
+      title: 'දෛනික අන්තර්ජාල වංචාවලින් ආරක්ෂා වන්න',
+      subtitle:
+        'පිවිසීමකින් තොරව CyberGuard පුවරුව දැන්ම භාවිතා කරන්න, නැතහොත් ඔබේ ස්කෑන් ඉතිහාසය සුරැකීමට ගිණුමක් සාදන්න.',
+      primary: 'පුවරුව අරින්න',
+      secondary: 'පිවිසෙන්න හෝ ලියාපදිංචි වන්න',
+    },
+    footer: {
+      tagline: 'ශ්‍රී ලංකාව සඳහා පැහැදිලි කළ හැකි බහුභාෂා වංචා හඳුනාගැනීමේ පර්යේෂණ වේදිකාව.',
+      links: {
+        dashboard: 'උපකරණ පුවරුව',
+        scanner: 'පණිවිඩ ස්කෑනරය',
+        urlChecker: 'URL පරීක්ෂකය',
+        research: 'පර්යේෂණ',
+        signIn: 'පිවිසෙන්න',
+      },
+      rights: '© 2026 CyberGuard · BICT (Hons) පර්යේෂණ ව්‍යාපෘතිය',
+    },
+  },
+  ta: {
+    nav: {
+      capabilities: 'சிறப்பம்சங்கள்',
+      languages: 'மொழிகள்',
+      howItWorks: 'செயல்முறை',
+      research: 'ஆராய்ச்சி',
+      signIn: 'உள்நுழைக',
+      openDashboard: 'டாஷ்போர்டை திற',
+    },
+    hero: {
+      meta: 'இலங்கை · பன்மொழி விளக்கக்கூடிய AI',
+      title: 'அனைத்து மொழிகளிலும் நுண்ணறிவு மோசடிப் பாதுகாப்பு',
+      subtitle:
+        'CyberGuard தமிழ், சிங்களம், ஆங்கிலம், Singlish, Tanglish மற்றும் கலப்பு மொழிச் செய்திகளையும் சந்தேக இணைப்புகளையும் ஆய்வு செய்து, ஏன் ஆபத்தானது என்பதையும் அடுத்து என்ன செய்ய வேண்டும் என்பதையும் தெளிவாகக் காட்டுகிறது.',
+      primaryCta: 'டாஷ்போர்டை திற',
+      secondaryCta: 'செய்தியை ஸ்கேன் செய்',
+      tertiaryCta: 'இலவசக் கணக்கை உருவாக்கு',
+      languageLine: 'English · සිංහල · தமிழ் · Singlish · Tanglish · கலப்பு மொழி',
+      slideLabel: 'காட்சி',
+      slides: [
+        'உலகளாவிய அச்சுறுத்தல் வலையமைப்பு ஆய்வு',
+        'கண்ணாடிக் கவசப் பாதுகாப்பு அடுக்கு',
+        'நேரடி URL இணைப்பு ஆய்வு',
+        'விளக்கக்கூடிய பன்மொழிப் பாதுகாப்பு',
+      ],
+    },
+    capabilities: {
+      eyebrow: 'முக்கிய பாதுகாப்பு',
+      title: 'மதிப்பெண் மட்டும் அல்லாமல் காரணத்தையும் விளக்கும் அமைப்பு',
+      subtitle:
+        'ஒவ்வொரு கருவியும் CyberGuard கலப்பின இயந்திரம், PostgreSQL தரவுத்தளம் மற்றும் மும்மொழி வழிகாட்டுதல்களுடன் நேரடியாக இணைந்துள்ளது.',
+      cards: {
+        message: {
+          title: 'பன்மொழிச் செய்தி ஸ்கேனர்',
+          body: 'OTP ஏமாற்றங்கள், வங்கிப் போலிச் செய்திகள், போலி வேலைகள், பார்சல் கட்டணம் மற்றும் பரிசு மோசடிகளைக் கண்டறிய R01–R12 விதிகளுடன் TF-IDF மாதிரியை இணைக்கிறது.',
+          meta: 'எழுத்து முறை கண்டறிதல் · சந்தேகச் சொற்கள் · பாதுகாப்பு அறிவுரை',
+          cta: 'ஸ்கேனரைத் திற',
+        },
+        url: {
+          title: 'URL மற்றும் இணைப்பு சரிபார்ப்பு',
+          body: 'தெரியாத இணையதளத்தைத் திறக்கும் முன்பே போலி டொமைன்கள், IP இணைப்புகள், ஆபத்தான TLD கள் மற்றும் Google Safe Browsing முடிவுகளைச் சரிபார்க்கவும்.',
+          meta: 'Heuristic பகுப்பாய்வு · Safe Browsing v4',
+          cta: 'இணைப்பைச் சரிபார்',
+        },
+        report: {
+          title: 'சமூக மோசடிப் புகார்கள்',
+          body: 'சந்தேகத்திற்குரிய செய்திகளைப் பெயர் மறைத்துப் பகிரவும். நிர்வாகிகள் புகார்களைச் சரிபார்த்துப் பாதுகாப்பாகப் பராமரிக்கிறார்கள்.',
+          meta: 'பெயர் மறைத்த புகார் · நிர்வாகி மதிப்பாய்வு',
+          cta: 'மோசடியை புகாரளி',
+        },
+        learn: {
+          title: 'மோசடி வகைகள் மற்றும் கல்வி',
+          body: 'இலங்கையில் பொதுவான எட்டு மோசடி முறைகளையும் எளிய பாதுகாப்பு வழிகாட்டிகளையும் தமிழ், சிங்களம் மற்றும் ஆங்கிலத்தில் அறிந்து கொள்ளுங்கள்.',
+          meta: '8 மோசடி வகைகள் · எளிய வழிகாட்டிகள்',
+          cta: 'வழிகாட்டிகளைப் பார்',
+        },
+      },
+    },
+    languagesSection: {
+      eyebrow: 'மொழி-உணர்வு கண்டறிதல்',
+      title: 'இலங்கையில் மக்கள் செய்தி அனுப்பும் ஆறு முறைகளுக்கும் ஆதரவு',
+      subtitle:
+        'வெளிப்புற மொழிபெயர்ப்பை மட்டுமே நம்பாமல், CyberGuard எழுத்து விகிதங்களைக் கண்டறிந்து நேரடியாக ஆய்வு செய்கிறது.',
+      items: [
+        { name: 'English', native: 'EN', note: 'வங்கி, கூரியர், தொலைத்தொடர்பு மற்றும் OTP மோசடிகள்.' },
+        { name: 'සිංහල', native: 'Unicode SI', note: 'சிங்கள எழுத்து கண்டறிதலும் உள்ளூர் விதிகளும்.' },
+        { name: 'தமிழ்', native: 'Unicode TA', note: 'தமிழ் எழுத்து கண்டறிதலும் தமிழ் வழிகாட்டுதலும்.' },
+        { name: 'Singlish', native: 'ஆங்கில எழுத்து SI', note: 'ஆங்கில எழுத்துகளில் எழுதப்பட்ட சிங்கள SMS.' },
+        { name: 'Tanglish', native: 'ஆங்கில எழுத்து TA', note: 'ஆங்கில எழுத்துகளில் எழுதப்பட்ட தமிழ் WhatsApp.' },
+        { name: 'கலப்பு மொழி', native: 'EN + SI / TA', note: 'பல மொழிகள் கலந்த அன்றாடச் செய்திகள்.' },
+      ],
+    },
+    workflow: {
+      eyebrow: 'செயல்முறை',
+      title: 'மூன்று படிகளில் தெளிவான பாதுகாப்பு முடிவு',
+      steps: [
+        {
+          step: '01',
+          title: 'செய்தி அல்லது இணைப்பை ஒட்டுக',
+          body: 'உங்கள் கணக்குத் தகவலைப் பகிராமல் SMS, உரையாடல் செய்தி அல்லது URL ஐ உள்ளிடவும்.',
+        },
+        {
+          step: '02',
+          title: 'கலப்பின இயந்திரம் காரணத்தை விளக்கும்',
+          body: 'எழுத்து ஆய்வு, R01–R12 விதிகள் மற்றும் TF-IDF ஒப்புமை ஆகியவை அபாயச் சொற்களைத் தெளிவாகக் காட்டும்.',
+        },
+        {
+          step: '03',
+          title: 'உங்கள் மொழியில் பாதுகாப்பாகச் செயல்படுக',
+          body: 'தமிழ், சிங்களம் அல்லது ஆங்கில அறிவுரையைப் படித்து, இணைப்பைச் சரிபார்த்து அல்லது புகாரளிக்கவும்.',
+        },
+      ],
+      researchLink: 'மதிப்பீட்டு அளவுகளைப் பார்',
+      proofNote:
+        'தரவுக் கசிவு இல்லாத தனித்து வைக்கப்பட்ட சோதனைப் பிரிவில் அனைத்து மதிப்பீடுகளும் அளவிடப்படுகின்றன — ஆராய்ச்சிப் பக்கத்தில் குழப்ப அணியையும் F1 மதிப்பெண்களையும் பார்க்கலாம்.',
+    },
+    cta: {
+      title: 'அன்றாட இணைய மோசடிகளிலிருந்து பாதுகாப்பாக இருங்கள்',
+      subtitle:
+        'உள்நுழையாமலே CyberGuard டாஷ்போர்டை உடனடியாகப் பயன்படுத்தலாம்; அல்லது உங்கள் ஸ்கேன் வரலாற்றைச் சேமிக்கக் கணக்கை உருவாக்கலாம்.',
+      primary: 'டாஷ்போர்டை திற',
+      secondary: 'உள்நுழைக அல்லது பதிவு செய்',
+    },
+    footer: {
+      tagline: 'இலங்கைக்கான விளக்கக்கூடிய பன்மொழி மோசடி கண்டறிதல் ஆராய்ச்சித் தளம்.',
+      links: {
+        dashboard: 'டாஷ்போர்டு',
+        scanner: 'செய்தி ஸ்கேனர்',
+        urlChecker: 'URL சரிபார்ப்பு',
+        research: 'ஆராய்ச்சி',
+        signIn: 'உள்நுழைக',
+      },
+      rights: '© 2026 CyberGuard · BICT (Hons) ஆராய்ச்சித் திட்டம்',
+    },
+  },
+} as const;
+

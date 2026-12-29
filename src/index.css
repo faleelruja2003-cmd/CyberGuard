@@ -82,6 +82,121 @@ h4 {
   background: rgba(148, 163, 184, 0.35);
 }
 
+/* Landing & Auth motion primitives (compositor-only transform & opacity) */
+@keyframes cg-ken-burns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.09) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+
+@keyframes cg-fade-up {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cg-orbit-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes cg-orbit-reverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes cg-shield-float {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes cg-ring-breathe {
+  0%, 100% {
+    opacity: 0.28;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.03);
+  }
+}
+
+.cg-ken-burns {
+  animation: cg-ken-burns 9s ease-out forwards;
+  will-change: transform;
+}
+
+.cg-fade-up {
+  animation: cg-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.cg-delay-1 {
+  animation-delay: 0.08s;
+}
+
+.cg-delay-2 {
+  animation-delay: 0.16s;
+}
+
+.cg-delay-3 {
+  animation-delay: 0.24s;
+}
+
+.cg-delay-4 {
+  animation-delay: 0.32s;
+}
+
+.cg-orbit-slow {
+  transform-origin: center;
+  animation: cg-orbit-slow 46s linear infinite;
+}
+
+.cg-orbit-reverse {
+  transform-origin: center;
+  animation: cg-orbit-reverse 34s linear infinite;
+}
+
+.cg-shield-float {
+  animation: cg-shield-float 6.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cg-ring-breathe {
+  transform-origin: center;
+  animation: cg-ring-breathe 5s ease-in-out infinite;
+}
+
+.cg-input-glow:focus {
+  border-color: rgba(34, 211, 238, 0.68);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.16);
+}
+
+.cg-hero-scrim {
+  background:
+    linear-gradient(95deg, rgba(7, 13, 25, 0.94) 0%, rgba(7, 13, 25, 0.80) 44%, rgba(7, 13, 25, 0.42) 100%),
+    linear-gradient(180deg, rgba(7, 13, 25, 0.78) 0%, rgba(7, 13, 25, 0.18) 38%, rgba(7, 13, 25, 0.94) 100%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

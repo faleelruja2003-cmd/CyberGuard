@@ -19,7 +19,8 @@ import { auth, signOutFirebase } from './lib/firebase.ts';
 import { apiJson } from './lib/api.ts';
 import { useLanguage, type UiLanguage } from './lib/i18n.tsx';
 import { Logo } from './components/Logo.tsx';
-import { AuthModal } from './components/AuthModal.tsx';
+import { LandingPage } from './components/LandingPage.tsx';
+import { AuthPage, type AuthMode } from './components/AuthPage.tsx';
 import { DashboardView } from './components/DashboardView.tsx';
 import { MessageScannerView } from './components/MessageScannerView.tsx';
 import { UrlScannerView } from './components/UrlScannerView.tsx';
@@ -52,11 +53,32 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'profile', label: 'Profile', icon: UserCircle, group: 'system' },
 ];
 
+type PageMode = 'landing' | 'auth' | 'app';
+
+function getInitialRoute(): { pageMode: PageMode; authMode: AuthMode } {
+  if (typeof window === 'undefined') return { pageMode: 'landing', authMode: 'login' };
+  const params = new URLSearchParams(window.location.search);
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (params.get('autostart') === '1' || hash === 'dashboard' || hash === 'app') {
+    return { pageMode: 'app', authMode: 'login' };
+  }
+  if (hash === 'signup' || hash === 'register') {
+    return { pageMode: 'auth', authMode: 'register' };
+  }
+  if (hash === 'login' || hash === 'signin') {
+    return { pageMode: 'auth', authMode: 'login' };
+  }
+  return { pageMode: 'landing', authMode: 'login' };
+}
+
 export default function App() {
   const { lang, setLang, t } = useLanguage();
+  const initialRoute = getInitialRoute();
+  const [pageMode, setPageMode] = useState<PageMode>(initialRoute.pageMode);
+  const [authMode, setAuthMode] = useState<AuthMode>(initialRoute.authMode);
+  const [authReturnTo, setAuthReturnTo] = useState<'landing' | 'app'>('landing');
   const [activeView, setActiveView] = useState<ViewId>('dashboard');
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [authModalOpen, setAuthModalOpen] = useState(false);
   // Tokens live strictly in React memory (never persisted in localStorage)
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
@@ -83,6 +105,58 @@ export default function App() {
     return () => unsub();
   }, []);
 
+  // Listen to browser hash back/forward navigation
+  useEffect(() => {
+    const onHashChange = () => {
+      const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+      if (hash === 'signup' || hash === 'register') {
+        setAuthMode('register');
+        setPageMode('auth');
+      } else if (hash === 'login' || hash === 'signin') {
+        setAuthMode('login');
+        setPageMode('auth');
+      } else if (hash === 'dashboard' || hash === 'app') {
+        setPageMode('app');
+      } else if (hash === '') {
+        setPageMode('landing');
+      }
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const syncHash = (nextHash: string) => {
+    try {
+      if (window.location.hash !== nextHash) {
+        window.history.pushState(null, '', nextHash || window.location.pathname + window.location.search);
+      }
+    } catch {
+      // ignore history errors inside restricted iframes
+    }
+  };
+
+  const handleEnterApp = (targetView: ViewId = 'dashboard') => {
+    setActiveView(targetView);
+    setPageMode('app');
+    setDrawerOpen(false);
+    syncHash('#/dashboard');
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleOpenAuth = (mode: AuthMode = 'login', from: 'landing' | 'app' = pageMode === 'app' ? 'app' : 'landing') => {
+    setAuthReturnTo(from);
+    setAuthMode(mode);
+    setPageMode('auth');
+    syncHash(mode === 'register' ? '#/signup' : '#/login');
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleAuthBack = () => {
+    setPageMode(authReturnTo);
+    syncHash(authReturnTo === 'app' ? '#/dashboard' : '');
+    window.scrollTo({ top: 0 });
+  };
+
   const handleNavigate = (view: ViewId) => {
     setActiveView(view);
     setDrawerOpen(false);
@@ -92,6 +166,9 @@ export default function App() {
     setAuthToken(token);
     setCurrentUser(user);
     setRefreshSignal((s) => s + 1);
+    setPageMode('app');
+    syncHash('#/dashboard');
+    window.scrollTo({ top: 0 });
   };
 
   const handleLogout = async () => {
@@ -138,6 +215,27 @@ export default function App() {
   );
 
   const activeItemLabel = t.navItems[activeView];
+
+  if (pageMode === 'landing') {
+    return (
+      <LandingPage
+        currentUser={currentUser}
+        onEnterApp={handleEnterApp}
+        onOpenAuth={(mode) => handleOpenAuth(mode, 'landing')}
+      />
+    );
+  }
+
+  if (pageMode === 'auth') {
+    return (
+      <AuthPage
+        initialMode={authMode}
+        returnLabel={authReturnTo === 'app' ? 'dashboard' : 'home'}
+        onBack={handleAuthBack}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
 
   return (
     <div className="cyber-backdrop min-h-screen flex text-slate-100">
@@ -257,7 +355,7 @@ export default function App() {
             ) : (
               <button
                 type="button"
-                onClick={() => setAuthModalOpen(true)}
+                onClick={() => handleOpenAuth('login', 'app')}
                 className="rounded-lg bg-sky-600 px-2.5 sm:px-4 py-1.5 text-[11px] sm:text-xs font-semibold text-white hover:bg-sky-500 transition-colors whitespace-nowrap"
               >
                 {t.signIn}
@@ -303,14 +401,14 @@ export default function App() {
             <AdminView
               authToken={authToken}
               currentUser={currentUser}
-              onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenAuth={() => handleOpenAuth('login', 'app')}
             />
           )}
           {activeView === 'profile' && (
             <ProfileView
               authToken={authToken}
               currentUser={currentUser}
-              onOpenAuth={() => setAuthModalOpen(true)}
+              onOpenAuth={() => handleOpenAuth('login', 'app')}
               onLogout={handleLogout}
               onProfileUpdated={(name) =>
                 setCurrentUser((u) => (u ? { ...u, displayName: name } : null))
@@ -319,12 +417,6 @@ export default function App() {
           )}
         </main>
       </div>
-
-      <AuthModal
-        open={authModalOpen}
-        onClose={() => setAuthModalOpen(false)}
-        onAuthenticated={handleAuthenticated}
-      />
     </div>
   );
 }
