@@ -495,7 +495,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 const active = idx === activeSlide;
                 return (
                   <button
-                    key={slide.src}
+                    key={`${slide.alt}-${idx}`}
                     type="button"
                     role="tab"
                     aria-selected={active}
